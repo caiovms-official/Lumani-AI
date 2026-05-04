@@ -1,0 +1,6 @@
+{
+  "name": "Lumani -AI-official-app",
+  "description": "Uma plataforma de ensino de inglês baseada em IA com a Lumani, oferecendo conversas por voz em tempo real, caminhos de aprendizagem personalizados e acompanhamento de progresso.",
+  "requestFramePermissions": ["microphone", "camera", "autoplay"],
+  "majorCapabilities": []
+}

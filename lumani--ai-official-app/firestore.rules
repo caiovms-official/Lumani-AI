@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'caiovms12@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // User Profile Rules
+    match /users/{userId} {
+      function isValidUser(data) {
+        return data.keys().hasAll(['id', 'name', 'email', 'level', 'progress', 'isSubscribed', 'createdAt']) &&
+          data.name is string && data.name.size() <= 100 &&
+          data.email is string && data.email.size() <= 100 &&
+          data.level in ['Beginner', 'Intermediate', 'Advanced'] &&
+          data.progress is number &&
+          data.isSubscribed is bool;
+      }
+
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      
+      allow create: if isSignedIn() && userId == request.auth.uid;
+      
+      allow update: if (isOwner(userId) || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    // History Rules
+    match /users/{userId}/history/{historyId} {
+      function isValidHistory(data) {
+        return data.userId == userId &&
+          data.timestamp == request.time &&
+          data.content is string && data.content.size() <= 10000 &&
+          data.role in ['user', 'model'];
+      }
+
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && isValidHistory(request.resource.data);
+    }
+    
+    // Configs Rules (Mercado Pago, etc)
+    match /configs/{configId} {
+      allow read, write: if isAdmin();
+    }
+    
+    // Explicit admin check helper collection
+    match /admins/{adminId} {
+      allow read: if isSignedIn();
+    }
+  }
+}

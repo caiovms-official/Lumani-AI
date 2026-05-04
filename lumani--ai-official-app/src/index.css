@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@theme {
+  --color-neon-blue: #00f2ff;
+  --color-electric-blue: #0066ff;
+  --color-lumani-bg: #05070a;
+  
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-lumani-bg text-slate-100 antialiased selection:bg-neon-blue/30;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+
+  /* Prevent selection on UI elements for a native feel */
+  button, a, .no-select {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+@layer components {
+  .neon-glow {
+    box-shadow: 0 0 15px rgba(0, 242, 255, 0.3), 0 0 30px rgba(0, 242, 255, 0.1);
+  }
+  
+  .neon-border {
+    @apply border border-neon-blue/30 hover:border-neon-blue/60 transition-colors shadow-[0_0_10px_rgba(0,242,255,0.1)];
+  }
+
+  .btn-slim {
+    @apply px-6 py-2.5 rounded-full font-bold tracking-tight transition-all active:scale-95 flex items-center justify-center gap-2;
+  }
+}

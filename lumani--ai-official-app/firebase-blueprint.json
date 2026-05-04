@@ -1,0 +1,46 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Stores user data, learning progress, and subscription status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The user's unique ID." },
+        "name": { "type": "string", "description": "Display name." },
+        "email": { "type": "string", "description": "User email." },
+        "password": { "type": "string", "description": "Stored locally (simplified for this app)." },
+        "level": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced"], "description": "Student's level." },
+        "progress": { "type": "number", "description": "Overall progress percentage." },
+        "isSubscribed": { "type": "boolean", "description": "Whether the user has an active subscription." },
+        "subscriptionExpiry": { "type": "string", "format": "date-time", "description": "When the 24h trial or subscription ends." },
+        "lastSessionDate": { "type": "string", "format": "date", "description": "Last date the 15m limit was applied." },
+        "dailyMinutesUsed": { "type": "number", "description": "Minutes used today." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "isAdmin": { "type": "boolean", "description": "Admin privileges." }
+      },
+      "required": ["id", "name", "email", "password"]
+    },
+    "HistoryEntry": {
+      "title": "Lesson History",
+      "description": "Stores logs of conversations and lessons.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "content": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "model"] }
+      },
+      "required": ["userId", "timestamp", "content", "role"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles collection."
+    },
+    "/users/{userId}/history/{historyId}": {
+      "schema": "HistoryEntry",
+      "description": "Conversation history for each user."
+    }
+  }
+}
